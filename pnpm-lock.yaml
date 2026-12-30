@@ -54,12 +54,9 @@ importers:
 
   apps/web:
     dependencies:
-      '@fontsource/fredoka':
-        specifier: 5.2.8
-        version: 5.2.8
-      '@fontsource/space-grotesk':
-        specifier: 5.2.10
-        version: 5.2.10
+      '@fontsource/playwrite-fr-moderne':
+        specifier: 6.0.0
+        version: 6.0.0
       '@petitbac/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -441,11 +438,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource/fredoka@5.2.8':
-    resolution: {integrity: sha512-l3wJLKWlOeSvLCcTztPFmKQK/MV7dreg24ls8I7hdJQLhU8BNLDIVyqMYdmMhvblfyL0/QPLNjHP7MTGQFK2ug==}
-
-  '@fontsource/space-grotesk@5.2.10':
-    resolution: {integrity: sha512-XNXEbT74OIITPqw2H6HXwPDp85fy43uxfBwFR5PU+9sLnjuLj12KlhVM9nZVN6q6dlKjkuN8JisW/OBxwxgUew==}
+  '@fontsource/playwrite-fr-moderne@6.0.0':
+    resolution: {integrity: sha512-cNlXkRx/afbID4EKagAZ1rhL7kEIwVJrGKNvCKuux3pEqaZOC84YsKubWXOMOQp1Ad8LZ/Ez38SomA7nfz9W0A==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1904,9 +1898,7 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fontsource/fredoka@5.2.8': {}
-
-  '@fontsource/space-grotesk@5.2.10': {}
+  '@fontsource/playwrite-fr-moderne@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

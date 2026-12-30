@@ -1,50 +1,44 @@
+/* Petit Bac : un cahier d'écolier posé sur un bureau en bois.
+   Charte de glsc.fr (Onest, encre, brique) ; tout ce qu'écrivent les joueurs est en cursive d'école. */
+@font-face {
+  font-family: 'Onest';
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  src: url('../assets/fonts/onest-latin-variable.woff2') format('woff2');
+}
+
 :root {
-  /* Palette glsc.fr : fond crème, encre noire, aplats vifs. */
-  --bg: #fffdf0;
-  --ink: #111111;
-  --text: var(--ink);
-  --text-muted: #4a4a4a;
+  --ink: #16213f;
+  --muted: #47536e;
   --paper: #ffffff;
-  --border: #111111;
+  --shade: #eef1f8;
+  --line: #a9b6dd;
+  --line-thin: #e4e9f6;
+  --margin: #d9705c;
+  --red: #b32d1a;
+  --green: #1f6b38;
+  --brick: #b4452c;
+  --gold: #f0b429;
+  --light: #ffe6a8;
+  --cover: #263b75;
+  --cover-dark: #1a2a57;
+  --desk: #d8a56c;
+  --desk-line: #c79258;
+  --desk-dark: #a8733f;
+  --slate: #26352f;
 
-  --banana: #ffd84d;
-  --mint: #7be0ad;
-  --lilac: #c3a6ff;
-  --sky: #8fd3ff;
-  --coral: #ff9478;
-  --peach: #ffc9a8;
+  --radius: 6px;
+  /* Distance entre le bas d'une ligne d'écriture et son trait. */
+  --base: 18px;
 
-  --accent: var(--lilac);
-  --danger: #ff5a5a;
-  --success: #2ec27e;
-
-  /* Couleurs des cartes : franches, lisibles avec un contour noir. */
-  --uno-red: #ff4f4f;
-  --uno-yellow: #ffc83d;
-  --uno-green: #22b573;
-  --uno-blue: #3d7bff;
-  --uno-black: #111111;
-
-  --bd: 3px solid var(--ink);
-  --bd-lg: 4px solid var(--ink);
-  --shadow-sm: 2px 2px 0 var(--ink);
-  --shadow: 4px 4px 0 var(--ink);
-  --shadow-lg: 6px 6px 0 var(--ink);
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  --radius: 18px;
-  --shadow-card: 3px 3px 0 var(--ink);
-  --shadow-card-hover: 5px 5px 0 var(--ink);
-  --shadow-panel: var(--shadow-lg);
-  --card-w: clamp(64px, 9vw, 104px);
-
-  --font-display: 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif;
-  --font-body: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hand: 'Playwrite FR Moderne', 'Segoe Print', 'Comic Sans MS', cursive;
 
   color-scheme: light;
-  font-family: var(--font-body);
-  color: var(--text);
-  background: var(--bg);
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--desk);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -53,24 +47,55 @@
 }
 
 html,
-body,
-#root {
-  height: 100%;
+body {
   margin: 0;
+  min-height: 100%;
 }
 
 body {
-  background-color: var(--bg);
-  background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
+  background: var(--desk);
+  background-image: linear-gradient(var(--desk-line) 2px, transparent 2px);
+  background-size: 100% 190px;
+  background-position: 0 86px;
   overflow-x: hidden;
+}
+
+#root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 h1,
 h2,
-h3 {
-  font-family: var(--font-display);
-  font-weight: 700;
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+p {
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
 }
 
 button {
@@ -79,13 +104,18 @@ button {
 }
 
 input,
-select {
+textarea {
   font: inherit;
 }
 
 :focus-visible {
-  outline: 3px dashed var(--ink);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
+}
+
+/* Les barres collées en haut et en bas ne doivent jamais cacher le champ en cours. */
+html {
+  scroll-padding: 150px 0 96px;
 }
 
 @media (prefers-reduced-motion: reduce) {

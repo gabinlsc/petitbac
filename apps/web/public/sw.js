@@ -2,7 +2,7 @@
  * - navigation : réseau d'abord (une mise à jour du jeu est vue tout de suite), page en cache si pas de réseau ;
  * - /assets/ (fichiers à empreinte) : cache d'abord ;
  * - WebSocket, /socket.io, /health, /api et tout ce qui vient d'ailleurs : jamais touché. */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL_CACHE = `glsc-shell-${VERSION}`;
 const ASSET_CACHE = `glsc-assets-${VERSION}`;
 const MAX_ASSETS = 80;

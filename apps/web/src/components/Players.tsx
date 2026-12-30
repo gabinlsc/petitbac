@@ -1,53 +1,59 @@
 import type { PlayerView } from '@petitbac/shared';
 import styles from '../screens/game.module.css';
+import { Check, Cross } from './Icons';
 
+/** Gommettes : une couleur par place à la table (8 joueurs au plus). */
 const COLORS = [
-  'var(--banana)',
-  'var(--mint)',
-  'var(--sky)',
-  'var(--lilac)',
-  'var(--coral)',
-  'var(--peach)',
+  '#f0b429',
+  '#8fd0a5',
+  '#9dbdf0',
+  '#ee9c86',
+  '#c2b1ea',
+  '#8fd0d0',
+  '#ffe08a',
+  '#e6adc9',
 ];
-export const colorOf = (index: number): string => COLORS[index % COLORS.length] ?? 'var(--banana)';
 
 interface Props {
   readonly players: readonly PlayerView[];
   readonly me: string;
-  readonly showScores?: boolean;
-  readonly showReady?: boolean;
   /** Host-only: kick buttons. */
   readonly onKick?: ((playerId: string) => void) | undefined;
 }
 
-export function Players({ players, me, showScores = false, showReady = false, onKick }: Props) {
+export function Players({ players, me, onKick }: Props) {
   return (
-    <ul className={styles.players}>
+    <ul>
       {players.map((p, i) => (
-        <li
-          key={p.id}
-          className={`${styles.player} ${p.connected ? '' : styles.offline} ${p.id === me ? styles.me : ''}`}
-        >
-          <span className={styles.dot} style={{ background: colorOf(i) }} aria-hidden="true">
+        <li key={p.id} className={`${styles.player} ${p.connected ? '' : styles.away}`}>
+          <span
+            className={styles.dot}
+            style={{ background: COLORS[i % COLORS.length] }}
+            aria-hidden="true"
+          >
             {p.name.slice(0, 1).toUpperCase()}
           </span>
-          <span className={styles.pname}>
-            {p.name}
-            {p.profile ? ' ✓' : ''}
-            {p.id === me ? ' (toi)' : ''}
+          <span className={styles.pname}>{p.name}</span>
+          <span className={styles.note}>
+            {p.profile ? (
+              <span className={styles.good} title="Profil glsc.fr">
+                <Check />
+                <span className={styles.sr}>Profil glsc.fr</span>
+              </span>
+            ) : null}
+            {[p.id === me ? 'toi' : '', p.isHost ? 'hôte' : '', p.connected ? '' : 'déconnecté']
+              .filter(Boolean)
+              .join(', ')}
           </span>
-          {p.isHost ? <span title="Hôte">👑</span> : null}
-          {!p.connected ? <span title="Déconnecté">💤</span> : null}
-          {showReady && p.ready ? <span title="Prêt">✅</span> : null}
-          {showScores ? <span className={styles.score}>{p.score}</span> : null}
           {onKick && p.id !== me ? (
             <button
               type="button"
-              className={styles.refuse}
+              className={styles.kick}
               onClick={() => onKick(p.id)}
               aria-label={`Retirer ${p.name}`}
+              title={`Retirer ${p.name}`}
             >
-              ✕
+              <Cross />
             </button>
           ) : null}
         </li>

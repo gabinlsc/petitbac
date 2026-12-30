@@ -11,7 +11,7 @@ const TEXT: Record<ReportResult, string> = {
   error: 'Envoi impossible pour le moment, réessaie plus tard.',
 };
 
-/** Petit bouton flottant : « Un bug ? » → une zone de texte, et c'est parti sur le Discord de l'équipe. */
+/** Lien discret en bas de page → une zone de texte, et c'est parti sur le Discord de l'équipe. */
 export function ReportButton({ game, context }: { game: string; context: ReportContext }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
@@ -40,14 +40,8 @@ export function ReportButton({ game, context }: { game: string; context: ReportC
 
   return (
     <>
-      <button
-        type="button"
-        className={styles.fab}
-        onClick={() => setOpen(true)}
-        aria-label="Signaler un bug"
-      >
-        <span aria-hidden="true">🐞</span>
-        <span className={styles.label}>Un bug ?</span>
+      <button type="button" className={styles.fab} onClick={() => setOpen(true)}>
+        Signaler un bug
       </button>
       {open ? (
         <div className={styles.backdrop} onClick={close}>
@@ -55,13 +49,13 @@ export function ReportButton({ game, context }: { game: string; context: ReportC
             role="dialog"
             aria-modal="true"
             aria-label="Signaler un bug"
-            className={`${ui.panel} ${styles.dialog}`}
+            className={styles.dialog}
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className={styles.title}>Un bug ? Dis-nous tout</h2>
+            <h2 className={styles.title}>Signaler un bug</h2>
             <textarea
               ref={area}
-              className={`${ui.input} ${styles.area}`}
+              className={styles.area}
               value={text}
               maxLength={600}
               rows={5}
@@ -78,7 +72,7 @@ export function ReportButton({ game, context }: { game: string; context: ReportC
               </p>
             ) : null}
             <div className={styles.actions}>
-              <button type="button" className={`${ui.button} ${ui.ghost}`} onClick={close}>
+              <button type="button" className={ui.button} onClick={close}>
                 {result === 'sent' ? 'Fermer' : 'Annuler'}
               </button>
               {result === 'sent' ? null : (

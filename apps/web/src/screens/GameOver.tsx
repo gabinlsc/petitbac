@@ -1,9 +1,9 @@
 import type { RoomView } from '@petitbac/shared';
+import { Cat } from '../components/Icons';
+import { TopBar } from '../components/TopBar';
 import { useClient } from '../net/context';
 import ui from '../styles/ui.module.css';
 import styles from './game.module.css';
-
-const MEDALS = ['🥇', '🥈', '🥉'];
 
 export function GameOver({ view }: { view: RoomView }) {
   const client = useClient();
@@ -21,51 +21,57 @@ export function GameOver({ view }: { view: RoomView }) {
   });
   const winners = rows.filter((r) => r.rank === 1).map((r) => r.p.name);
 
+  const best = rows[0]?.p.score ?? 0;
+
   return (
     <main className={styles.page}>
-      <header className={styles.center}>
-        <h1 className={styles.title}>
-          Fin de <span className={styles.hl}>partie</span>
-        </h1>
-        <p className={styles.subtitle}>
-          {winners.length > 1
-            ? `Égalité entre ${winners.join(' et ')} !`
-            : `${winners[0] ?? ''} remporte la partie 🎉`}
-        </p>
-      </header>
-
-      <section className={styles.podium}>
-        {rows.map(({ p, rank: r }) => (
-          <div key={p.id} className={`${styles.rank} ${r === 1 ? styles.first : ''}`}>
-            <span className={styles.medal}>{MEDALS[r - 1] ?? r}</span>
-            <span className={styles.pname}>
-              {p.name}
-              {p.id === view.me ? ' (toi)' : ''}
-            </span>
-            <span className={styles.score}>{p.score} pts</span>
-          </div>
-        ))}
-      </section>
-
-      <div className={styles.stack}>
-        {isHost ? (
-          <button
-            type="button"
-            className={`${ui.button} ${ui.primary}`}
-            onClick={() => void client.again()}
-          >
-            Rejouer avec les mêmes joueurs
-          </button>
-        ) : (
-          <p className={`${ui.muted} ${styles.center}`}>L’hôte peut relancer une partie.</p>
-        )}
-        <button
-          type="button"
-          className={`${ui.button} ${ui.ghost}`}
-          onClick={() => void client.leave()}
-        >
+      <TopBar>
+        <button type="button" className={styles.back} onClick={() => void client.leave()}>
+          <img src="/favicon.svg?v=2" alt="" width="36" height="36" />
           Quitter le salon
         </button>
+      </TopBar>
+
+      <div className={styles.paper}>
+        <section className={styles.award}>
+          <Cat awake className={styles.awardCat} />
+          <div>
+            <h1 className={styles.awardTitle}>Bon point</h1>
+            <p>décerné à</p>
+            <p className={styles.awardName}>{winners.join(' et ')}</p>
+            <p>
+              {winners.length > 1 ? 'ex æquo avec' : 'pour ses'} {best} points
+            </p>
+          </div>
+        </section>
+
+        <section className={styles.line}>
+          <h2 className={styles.inMargin}>Classement</h2>
+          <ol className={styles.entries}>
+            {rows.map(({ p, rank: r }) => (
+              <li key={p.id} className={`${styles.standing} ${ui.ruled}`}>
+                <span className={styles.rank}>{r === 1 ? '1er' : `${r}e`}</span>
+                <span className={styles.answer}>{p.name}</span>
+                <span className={styles.score}>{p.score}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <div className={styles.action}>
+          <p className={styles.waiting}>
+            {isHost ? 'Avec les mêmes joueurs :' : 'L’hôte peut relancer une partie.'}
+          </p>
+          {isHost ? (
+            <button
+              type="button"
+              className={`${ui.button} ${ui.primary}`}
+              onClick={() => void client.again()}
+            >
+              Rejouer
+            </button>
+          ) : null}
+        </div>
       </div>
     </main>
   );
