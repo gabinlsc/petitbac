@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { Decor } from './components/Decor';
 import { ReportButton } from './components/ReportButton';
 import { useClient } from './net/context';
 import { GameOver } from './screens/GameOver';
@@ -27,11 +26,17 @@ export function App() {
     };
   }, [client]);
 
+  // Chaque étape commence en haut de sa page, même si on avait fait défiler la précédente.
+  const phase = view?.phase;
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [phase]);
+
   let screen;
   if (session && !view) {
     screen = (
       <main className={styles.page}>
-        <p role="status" className={styles.center}>
+        <p role="status" className={styles.loading}>
           {connection === 'online' && !resuming ? 'Chargement du salon…' : 'Reconnexion…'}
         </p>
       </main>
@@ -46,7 +51,6 @@ export function App() {
 
   return (
     <>
-      <Decor />
       {screen}
       <ReportButton game="petitbac" context={{ room: view?.code, phase: view?.phase ?? 'HOME' }} />
       <div className={styles.toasts} aria-live="polite">

@@ -10,8 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@fontsource/fredoka": "5.2.8",
-    "@fontsource/space-grotesk": "5.2.10",
+    "@fontsource/playwrite-fr-moderne": "6.0.0",
     "@petitbac/shared": "workspace:*",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

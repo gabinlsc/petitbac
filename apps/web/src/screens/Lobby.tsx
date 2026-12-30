@@ -6,7 +6,9 @@ import {
   ROUND_SECONDS_CHOICES,
   type RoomView,
 } from '@petitbac/shared';
+import { Check } from '../components/Icons';
 import { Players } from '../components/Players';
+import { TopBar } from '../components/TopBar';
 import { useClient } from '../net/context';
 import { toast } from '../store/store';
 import ui from '../styles/ui.module.css';
@@ -55,125 +57,171 @@ export function Lobby({ view }: { view: RoomView }) {
     void client.updateSettings({ categories: pool.slice(0, settings.categories.length) });
   };
 
+  const choice = (
+    label: string,
+    values: readonly number[],
+    current: number,
+    set: (n: number) => void,
+    unit = '',
+  ) => (
+    <div className={`${styles.setting} ${isHost ? '' : styles.fixed}`}>
+      <span className={ui.label}>{label}</span>
+      {isHost ? (
+        <div className={ui.segmented} role="group" aria-label={label}>
+          {values.map((n) => (
+            <button
+              key={n}
+              type="button"
+              className={`${ui.segment} ${current === n ? ui.segmentActive : ''}`}
+              aria-pressed={current === n}
+              onClick={() => set(n)}
+            >
+              {n}
+              {unit}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <span>
+          {current}
+          {unit}
+        </span>
+      )}
+    </div>
+  );
+
   return (
     <main className={styles.page}>
-      <nav className={styles.topbar}>
-        <button
-          type="button"
-          className={`${ui.button} ${ui.ghost}`}
-          onClick={() => void client.leave()}
-        >
-          ← Quitter
+      <TopBar>
+        <button type="button" className={styles.back} onClick={() => void client.leave()}>
+          <img src="/favicon.svg?v=2" alt="" width="36" height="36" />
+          Quitter le salon
         </button>
-        <span className={ui.chip}>
-          {connected} / {LIMITS.maxPlayers} joueurs
-        </span>
-      </nav>
+      </TopBar>
 
-      <section className={`${ui.panel} ${styles.stack} ${styles.center}`}>
-        <span className={ui.label}>Code du salon</span>
-        <div className={styles.row} style={{ justifyContent: 'center' }}>
-          <span className={styles.code}>{view.code}</span>
-        </div>
-        <button type="button" className={`${ui.button} ${ui.primary}`} onClick={() => void share()}>
-          {shared ? 'Lien copié ✓' : 'Inviter des amis'}
-        </button>
-      </section>
+      <div className={styles.paper}>
+        <section className={styles.part}>
+          <h1 className={styles.partTitle}>Le salon</h1>
+          <div className={styles.invite}>
+            <span className={styles.code}>{view.code}</span>
+            <button
+              type="button"
+              className={`${ui.button} ${isHost && connected >= LIMITS.minPlayers ? '' : ui.primary}`}
+              onClick={() => void share()}
+            >
+              {shared ? 'Lien copié' : 'Inviter des amis'}
+            </button>
+          </div>
+        </section>
 
-      <section className={`${ui.panel} ${styles.stack}`}>
-        <h2 className={styles.h2}>Joueurs</h2>
-        <Players
-          players={view.players}
-          me={view.me}
-          onKick={isHost ? (id) => void client.kick(id) : undefined}
-        />
-      </section>
+        <section className={styles.part}>
+          <h2 className={styles.partTitle}>
+            Joueurs
+            <span className={styles.note}>
+              {connected} sur {LIMITS.maxPlayers}
+            </span>
+          </h2>
+          <Players
+            players={view.players}
+            me={view.me}
+            onKick={isHost ? (id) => void client.kick(id) : undefined}
+          />
+        </section>
 
-      <section className={`${ui.panel} ${styles.stack}`}>
-        <h2 className={styles.h2}>Réglages {isHost ? '' : '(choisis par l’hôte)'}</h2>
-        <div>
-          <span className={ui.label}>Manches</span>
-          <div className={ui.segmented} role="group" aria-label="Nombre de manches">
-            {ROUNDS.map((n) => (
-              <button
-                key={n}
-                type="button"
-                disabled={!isHost}
-                className={`${ui.segment} ${settings.rounds === n ? ui.segmentActive : ''}`}
-                aria-pressed={settings.rounds === n}
-                onClick={() => void client.updateSettings({ rounds: n })}
-              >
-                {n}
-              </button>
-            ))}
+        <section className={styles.part}>
+          <h2 className={styles.partTitle}>
+            Réglages
+            {isHost ? null : <span className={styles.note}>choisis par l’hôte</span>}
+          </h2>
+          <div className={styles.stack}>
+            {choice(
+              'Manches',
+              ROUNDS,
+              settings.rounds,
+              (n) => void client.updateSettings({ rounds: n }),
+            )}
+            {choice(
+              'Temps par manche',
+              ROUND_SECONDS_CHOICES,
+              settings.roundSeconds,
+              (n) =>
+                void client.updateSettings({
+                  roundSeconds: n as RoomView['settings']['roundSeconds'],
+                }),
+              ' s',
+            )}
           </div>
-        </div>
-        <div>
-          <span className={ui.label}>Temps par manche</span>
-          <div className={ui.segmented} role="group" aria-label="Temps par manche">
-            {ROUND_SECONDS_CHOICES.map((s) => (
-              <button
-                key={s}
-                type="button"
-                disabled={!isHost}
-                className={`${ui.segment} ${settings.roundSeconds === s ? ui.segmentActive : ''}`}
-                aria-pressed={settings.roundSeconds === s}
-                onClick={() => void client.updateSettings({ roundSeconds: s })}
-              >
-                {s} s
-              </button>
-            ))}
+        </section>
+
+        <section className={styles.part}>
+          <h2 className={styles.partTitle}>
+            Catégories
+            <span className={styles.note}>
+              {settings.categories.length} choisies
+              {isHost ? `, ${LIMITS.maxCategories} au plus` : ''}
+            </span>
+          </h2>
+          <div className={styles.stack}>
+            <ul className={styles.boxes}>
+              {CATEGORIES.filter((c) => isHost || settings.categories.includes(c.id)).map((c) => (
+                <li key={c.id}>
+                  {isHost ? (
+                    <button
+                      type="button"
+                      className={styles.box}
+                      aria-pressed={settings.categories.includes(c.id)}
+                      onClick={() => toggle(c.id)}
+                    >
+                      <span className={styles.tick} aria-hidden="true">
+                        {settings.categories.includes(c.id) ? <Check /> : null}
+                      </span>
+                      {c.label}
+                    </button>
+                  ) : (
+                    <span className={styles.box}>{c.label}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {isHost ? (
+              <div className={styles.row}>
+                <button type="button" className={ui.button} onClick={shuffle}>
+                  Tirer au hasard
+                </button>
+                <button
+                  type="button"
+                  className={ui.button}
+                  onClick={() =>
+                    void client.updateSettings({ categories: [...DEFAULT_CATEGORY_IDS] })
+                  }
+                >
+                  Remettre les {DEFAULT_CATEGORY_IDS.length} de départ
+                </button>
+              </div>
+            ) : null}
           </div>
-        </div>
-        <div>
-          <span className={ui.label}>Catégories ({settings.categories.length})</span>
-          <div className={styles.chips}>
-            {CATEGORIES.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                disabled={!isHost}
-                className={styles.chipBtn}
-                aria-pressed={settings.categories.includes(c.id)}
-                onClick={() => toggle(c.id)}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
+        </section>
+
+        <div className={styles.action}>
+          <p className={styles.waiting} role="status">
+            {connected < LIMITS.minPlayers
+              ? 'Il faut être au moins deux.'
+              : isHost
+                ? 'Tout le monde est là ?'
+                : 'L’hôte va lancer la partie.'}
+          </p>
           {isHost ? (
-            <div className={styles.row} style={{ marginTop: 10 }}>
-              <button type="button" className={`${ui.button} ${ui.ghost}`} onClick={shuffle}>
-                🎲 Au hasard
-              </button>
-              <button
-                type="button"
-                className={`${ui.button} ${ui.ghost}`}
-                onClick={() =>
-                  void client.updateSettings({ categories: [...DEFAULT_CATEGORY_IDS] })
-                }
-              >
-                Par défaut
-              </button>
-            </div>
+            <button
+              type="button"
+              className={`${ui.button} ${ui.primary}`}
+              disabled={connected < LIMITS.minPlayers}
+              onClick={() => void client.start()}
+            >
+              Lancer la partie
+            </button>
           ) : null}
         </div>
-      </section>
-
-      {isHost ? (
-        <button
-          type="button"
-          className={`${ui.button} ${ui.primary}`}
-          disabled={connected < LIMITS.minPlayers}
-          onClick={() => void client.start()}
-        >
-          {connected < LIMITS.minPlayers ? 'Il faut 2 joueurs' : 'Lancer la partie'}
-        </button>
-      ) : (
-        <p className={`${ui.muted} ${styles.center}`} role="status">
-          En attente de l’hôte…
-        </p>
-      )}
+      </div>
     </main>
   );
 }

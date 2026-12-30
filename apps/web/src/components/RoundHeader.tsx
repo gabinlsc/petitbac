@@ -2,7 +2,7 @@ import type { RoomView } from '@petitbac/shared';
 import { useCountdown } from '../lib/useCountdown';
 import styles from '../screens/game.module.css';
 
-/** Letter, round counter and countdown (with a bar when a total duration is known). */
+/** L'ardoise avec la lettre, le compteur de manches et le temps : une règle graduée qui raccourcit. */
 export function RoundHeader({
   view,
   label,
@@ -15,16 +15,16 @@ export function RoundHeader({
   const left = useCountdown(view.deadline);
   const urgent = left > 0 && left <= 10;
   return (
-    <header className={styles.stack}>
+    <header className={styles.round}>
       <div className={styles.roundHead}>
-        <div className={styles.letter} aria-label={`Lettre ${view.letter ?? ''}`}>
+        <div className={styles.letter} role="img" aria-label={`Lettre ${view.letter ?? ''}`}>
           {view.letter}
         </div>
         <div>
-          <div className={styles.who}>
-            Manche {view.round} / {view.settings.rounds}
-          </div>
-          <div className={styles.answer}>{label}</div>
+          <p className={styles.note}>
+            Manche {view.round} sur {view.settings.rounds}
+          </p>
+          <h1 className={styles.roundTitle}>{label}</h1>
         </div>
         <div
           className={`${styles.timer} ${urgent ? styles.urgent : ''}`}
@@ -32,12 +32,13 @@ export function RoundHeader({
           aria-live="off"
         >
           {left}
+          <span className={styles.unit}>s</span>
         </div>
       </div>
       {total ? (
-        <div className={styles.bar} aria-hidden="true">
+        <div className={styles.ruler} aria-hidden="true">
           <div
-            className={`${styles.barFill} ${urgent ? styles.urgent : ''}`}
+            className={`${styles.rulerFill} ${urgent ? styles.urgent : ''}`}
             style={{ width: `${Math.min(100, (left / total) * 100)}%` }}
           />
         </div>

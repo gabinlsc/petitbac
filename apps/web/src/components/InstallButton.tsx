@@ -12,7 +12,7 @@ export function InstallButton() {
     <span>
       <button
         type="button"
-        className={`${ui.button} ${ui.ghost}`}
+        className={ui.button}
         onClick={() => (state.canPrompt ? void promptInstall() : setHint((h) => !h))}
       >
         Installer l’appli

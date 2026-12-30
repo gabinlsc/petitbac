@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CATEGORIES, LIMITS, answerStatus, type RoomView } from '@petitbac/shared';
+import {
+  CATEGORIES,
+  LIMITS,
+  STOP_COUNTDOWN_SECONDS,
+  answerStatus,
+  type RoomView,
+} from '@petitbac/shared';
+import { Check } from '../components/Icons';
 import { RoundHeader } from '../components/RoundHeader';
 import { useClient } from '../net/context';
 import ui from '../styles/ui.module.css';
@@ -45,78 +52,93 @@ export function Play({ view }: { view: RoomView }) {
   const stopper = view.players.find((p) => p.id === view.stopBy);
   const bacByMe = view.stopBy === view.me;
 
+  const done = cats.filter((c) => states[c] === 'ok').length;
+
   return (
     <main className={styles.page}>
-      <RoundHeader view={view} label="Remplis vite !" total={view.settings.roundSeconds} />
-
-      {stopper ? (
-        <p className={styles.banner} role="alert">
-          {bacByMe ? 'Tu as crié Bac !' : `${stopper.name} a crié Bac !`} Termine vite.
+      <div className={styles.paper}>
+        <RoundHeader
+          view={view}
+          label={
+            stopper
+              ? `${bacByMe ? 'Tu as' : `${stopper.name} a`} crié Bac !`
+              : `Un mot en ${letter} par ligne`
+          }
+          total={stopper ? STOP_COUNTDOWN_SECONDS : view.settings.roundSeconds}
+        />
+        <p className={styles.sr} role="alert">
+          {stopper && !bacByMe ? `${stopper.name} a crié Bac ! Termine vite.` : ''}
         </p>
-      ) : null}
 
-      <form
-        className={`${ui.panel} ${styles.fields}`}
-        onSubmit={(e) => {
-          e.preventDefault();
-        }}
-      >
-        {cats.map((id, i) => {
-          const status = states[id];
-          const text = answers[id] ?? '';
-          return (
-            <div key={id} className={styles.field}>
-              <label htmlFor={`f-${id}`}>
-                <span>{LABELS.get(id) ?? id}</span>
-                <span
-                  className={`${styles.fieldState} ${status === 'ok' ? styles.good : status === 'wrong_letter' ? styles.bad : ''}`}
-                >
-                  {status === 'ok'
-                    ? '✓'
-                    : status === 'wrong_letter'
-                      ? `Doit commencer par ${letter}`
-                      : ''}
-                </span>
-              </label>
-              <input
-                id={`f-${id}`}
-                ref={(el) => {
-                  inputs.current[id] = el;
-                }}
-                className={`${ui.input} ${status === 'wrong_letter' ? styles.wrong : ''}`}
-                value={text}
-                maxLength={LIMITS.answerMaxLength}
-                placeholder={`${letter}…`}
-                autoComplete="off"
-                autoCorrect="off"
-                spellCheck={false}
-                enterKeyHint={i === cats.length - 1 ? 'done' : 'next'}
-                onChange={(e) => change(id, e.target.value)}
-                onBlur={flush}
-                onKeyDown={(e) => {
-                  if (e.key !== 'Enter') return;
-                  e.preventDefault();
-                  const next = cats[i + 1];
-                  if (next) inputs.current[next]?.focus();
-                  else (e.target as HTMLInputElement).blur();
-                }}
-              />
-            </div>
-          );
-        })}
-      </form>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+          }}
+        >
+          {cats.map((id, i) => {
+            const status = states[id];
+            return (
+              <div key={id} className={styles.line}>
+                <label htmlFor={`f-${id}`} className={styles.inMargin}>
+                  {LABELS.get(id) ?? id}
+                </label>
+                <div className={`${styles.write} ${ui.ruled}`}>
+                  <input
+                    id={`f-${id}`}
+                    ref={(el) => {
+                      inputs.current[id] = el;
+                    }}
+                    className={`${ui.input} ${status === 'wrong_letter' ? styles.struck : ''}`}
+                    value={answers[id] ?? ''}
+                    maxLength={LIMITS.answerMaxLength}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    aria-describedby={`s-${id}`}
+                    enterKeyHint={i === cats.length - 1 ? 'done' : 'next'}
+                    onChange={(e) => change(id, e.target.value)}
+                    onBlur={flush}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter') return;
+                      e.preventDefault();
+                      const next = cats[i + 1];
+                      if (next) inputs.current[next]?.focus();
+                      else (e.target as HTMLInputElement).blur();
+                    }}
+                  />
+                  <span id={`s-${id}`} className={styles.mark}>
+                    {status === 'ok' ? (
+                      <span className={styles.good}>
+                        <Check />
+                        <span className={styles.sr}>Bonne lettre</span>
+                      </span>
+                    ) : status === 'wrong_letter' ? (
+                      <span className={styles.bad}>pas en {letter}</span>
+                    ) : null}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </form>
 
-      <button
-        type="button"
-        className={`${ui.button} ${ui.primary}`}
-        disabled={!complete || view.stopBy !== null}
-        onClick={() => {
-          flush();
-          void client.bac();
-        }}
-      >
-        {view.stopBy ? 'Bac déjà crié' : complete ? 'BAC !' : 'Remplis toutes les cases'}
-      </button>
+        <div className={styles.action}>
+          <p className={styles.waiting}>
+            {done} sur {cats.length} {done > 1 ? 'remplies' : 'remplie'}
+          </p>
+          <button
+            type="button"
+            className={`${ui.button} ${styles.bac}`}
+            disabled={!complete || view.stopBy !== null}
+            onClick={() => {
+              flush();
+              void client.bac();
+            }}
+          >
+            {view.stopBy ? 'Bac déjà crié' : 'Bac !'}
+          </button>
+        </div>
+      </div>
     </main>
   );
 }

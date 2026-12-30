@@ -1,147 +1,120 @@
-.panel {
-  position: relative;
-  background: var(--paper);
-  border: var(--bd-lg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-lg);
-  padding: 24px;
-}
-
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 18px;
-  border-radius: 14px;
-  border: var(--bd);
-  background: var(--paper);
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--shade);
   color: var(--ink);
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 16px;
+  font-weight: 650;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-decoration: none;
   cursor: pointer;
-  box-shadow: var(--shadow);
-  transition:
-    transform 0.15s var(--spring),
-    box-shadow 0.15s ease-out;
+  transition: background-color 0.15s;
 }
 
 .button:hover:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: var(--shadow-sm);
-}
-
-.button:active:not(:disabled) {
-  transform: translate(4px, 4px);
-  box-shadow: 0 0 0 var(--ink);
+  background: #dfe5f3;
 }
 
 .button:disabled {
-  opacity: 0.5;
   cursor: not-allowed;
-  box-shadow: var(--shadow-sm);
+  color: var(--muted);
 }
 
 .primary {
-  background: var(--banana);
+  background: var(--ink);
+  color: #fff;
 }
 
-.danger {
-  background: var(--coral);
+.primary:hover:not(:disabled) {
+  background: #2a3a68;
 }
 
-.ghost {
-  background: var(--paper);
-  box-shadow: var(--shadow-sm);
+.primary:disabled {
+  background: #dce1ec;
 }
 
-.ghost:hover:not(:disabled) {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--ink);
-}
-
+/* Une ligne de cahier : on écrit dessus, en cursive. */
 .input {
   width: 100%;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: var(--bd);
-  background: var(--paper);
-  color: var(--ink);
-  font-weight: 600;
+  height: 60px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cover);
+  font-family: var(--hand);
+  font-size: 1.25rem;
+  line-height: 60px;
   outline: none;
-  box-shadow: var(--shadow-sm);
-  transition:
-    background 0.15s ease,
-    transform 0.15s var(--spring);
+  appearance: none;
 }
 
 .input::placeholder {
-  color: #7a7a7a;
-  font-weight: 500;
+  color: #6b7694;
+  opacity: 1;
 }
 
-.input:focus {
-  background: #fffbe0;
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--ink);
+.ruled {
+  background:
+    linear-gradient(var(--line), var(--line)) 0 calc(100% - var(--base)) / 100% 2px no-repeat,
+    linear-gradient(var(--line-thin), var(--line-thin)) 0 calc(100% - var(--base) - 11px) / 100% 1px
+      no-repeat,
+    linear-gradient(var(--line-thin), var(--line-thin)) 0 calc(100% - var(--base) - 22px) / 100% 1px
+      no-repeat,
+    linear-gradient(var(--line-thin), var(--line-thin)) 0 calc(100% - var(--base) - 33px) / 100% 1px
+      no-repeat;
+}
+
+/* Champ actif : la ligne se surligne et son trait passe à l'encre. */
+.input:focus-visible {
+  outline: none;
+}
+.input.ruled:focus,
+.ruled:has(> .input:focus) {
+  background-color: #fff3cf;
+  box-shadow:
+    inset 0 calc(-1 * var(--base) + 1px) #fff,
+    inset 0 calc(-1 * var(--base) - 2px) var(--ink);
 }
 
 .label {
   display: block;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink);
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-weight: 650;
 }
 
 .muted {
-  color: var(--text-muted);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  white-space: nowrap;
+  color: var(--muted);
 }
 
 .segmented {
-  display: inline-flex;
-  padding: 4px;
+  display: flex;
   gap: 4px;
-  border-radius: 14px;
-  background: var(--paper);
-  border: var(--bd);
-  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
 }
 
 .segment {
+  min-width: 52px;
+  min-height: 44px;
   padding: 8px 14px;
-  border-radius: 10px;
-  border: 2px solid transparent;
-  background: transparent;
-  font-family: var(--font-display);
-  font-weight: 600;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--shade);
+  font-weight: 650;
   cursor: pointer;
-  color: var(--ink);
-  transition: background 0.15s ease;
 }
 
 .segment:hover {
-  background: var(--bg);
+  background: #dfe5f3;
 }
 
 .segmentActive,
 .segmentActive:hover {
-  background: var(--banana);
-  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
 }

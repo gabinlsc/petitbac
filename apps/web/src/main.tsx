@@ -4,12 +4,7 @@ import { App } from './App';
 import { setupPwa } from './lib/pwa';
 import { createGameClient } from './net/client';
 import { ClientProvider } from './net/context';
-import '@fontsource/fredoka/500.css';
-import '@fontsource/fredoka/600.css';
-import '@fontsource/fredoka/700.css';
-import '@fontsource/space-grotesk/400.css';
-import '@fontsource/space-grotesk/500.css';
-import '@fontsource/space-grotesk/700.css';
+import '@fontsource/playwrite-fr-moderne/400.css';
 import './styles/global.css';
 
 setupPwa(import.meta.env.PROD);
